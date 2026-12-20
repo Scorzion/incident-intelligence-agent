@@ -1,0 +1,1 @@
+{"entity":"sorter-consumer","event_kind":"run","impact":"sorter-consumer output was delayed","message":"sorter-consumer task failed and publication stopped","status":"failed","timestamp":"2026-12-18T09:45:00+00:00"}

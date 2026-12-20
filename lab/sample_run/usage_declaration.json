@@ -1,0 +1,40 @@
+{
+  "provider": "mock",
+  "model": "evidence-heuristic-v1",
+  "returned_models": [
+    "evidence-heuristic-v1"
+  ],
+  "seed": null,
+  "temperature": null,
+  "config_hash": "912007e4b8ef44faa137f0872bcf684593b0608688b50e7de81440b63da52262",
+  "prompt_hashes": {
+    "diagnose.v1.md": "4fe54a2347e326bdcf8dcb9911c878834e46fd49cd2758a089be52e9fd124752",
+    "plan.v1.md": "dd8bea988d21d34895c7a4a46413a76aaa15a6981d94374a1d114255f18fae36",
+    "skeptic.v1.md": "3530e9dc0893aeb1375a2c451be8959a2b9bab3f6999b41bd82abb20eea99dd9"
+  },
+  "playbook_hashes": {
+    "domains.md": "65db3828bc83ea18a07e0482f00ec1d15b717b73c74e4d29cfde83af896730dc"
+  },
+  "input_tokens": 15620,
+  "output_tokens": 1565,
+  "cached_tokens": 0,
+  "estimated_tokens": true,
+  "tool_calls": {
+    "logs": 1,
+    "metrics": 1,
+    "pipeline": 1,
+    "lineage": 1,
+    "warehouse": 1,
+    "audit": 1,
+    "iam": 1,
+    "git": 1,
+    "config": 1,
+    "http": 1,
+    "tickets": 1,
+    "memory": 1
+  },
+  "blocked_tool_calls": 0,
+  "external_services": [],
+  "wall_seconds": 0.1466,
+  "estimated_cost_usd": 0.0
+}

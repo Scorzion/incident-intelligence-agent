@@ -1,0 +1,1 @@
+{"entity":"sorter-consumer","event_kind":"run","message":"Consumer validation raised missing field trace_class at ingestion","status":"failed","timestamp":"2026-12-18T09:42:00+00:00"}

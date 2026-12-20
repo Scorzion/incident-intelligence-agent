@@ -1,0 +1,44 @@
+run_dir = "runs"
+
+[budgets]
+max_steps = 14
+max_tokens = 72000
+max_wall_seconds = 90
+max_model_output_tokens = 1800
+
+[model]
+provider = "mock"
+model = "gpt-5.4-mini-2026-03-17"
+endpoint = "https://api.openai.com/v1"
+temperature = 0
+seed = 42
+send_seed = true
+send_temperature = true
+json_mode = true
+max_output_field = "max_completion_tokens"
+
+# Point [files] entries at trusted platform exports. Paths are relative to this file.
+# [files]
+# logs = "observations/logs.jsonl"
+# metrics = "observations/metrics.json"
+# pipeline = "observations/runs.json"
+# warehouse = "observations/warehouse.json"
+# audit = "observations/audit.json"
+# iam = "observations/iam.json"
+# git = "observations/commits.json"
+# config = "observations/config.txt"
+# tickets = "observations/tickets.json"
+# http = "observations/responses.json"
+# lineage = "observations/lineage.json"
+# memory = "observations/past_incidents.json"
+
+# [http.airflow_runs]
+# url = "https://airflow.example.net/api/v2/dags/example/dagRuns?limit=5"
+# kind = "pipeline"
+# bearer_env = "AIRFLOW_READER_TOKEN"
+
+# [gcp]
+# project = "example-project"
+# location = "US"
+# metric_types = ["run.googleapis.com/request_count"]
+# bigquery_tables = ["example-project.analytics.events"]

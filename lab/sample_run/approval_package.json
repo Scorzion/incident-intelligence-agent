@@ -1,0 +1,253 @@
+{
+  "schema_version": "1.0",
+  "run_id": "2db0c231b80a4155aafa79c2bf8fa289",
+  "state": "AWAITING_HUMAN_DECISION",
+  "signal": {
+    "kind": "alert",
+    "title": "Sorter import failed",
+    "detail": "{\"entities\":[\"sorter-consumer\",\"routing-feed\"],\"service\":\"sorter-consumer\",\"startsAt\":\"2026-12-18T09:45:00Z\",\"title\":\"Sorter import failed\",\"type\":\"alert\"}",
+    "observed_at": "2026-12-18T09:45:00Z",
+    "entities": [
+      "sorter-consumer",
+      "routing-feed"
+    ],
+    "attributes": {}
+  },
+  "diagnosis": {
+    "outcome": "incident",
+    "domains": [
+      "schema"
+    ],
+    "severity": "medium",
+    "severity_rationale": "A failure or degraded operation is recorded for an affected component.",
+    "triage": {
+      "text": "Consumer validation raised missing field trace_class at ingestion",
+      "evidence_ids": [
+        "E0001"
+      ]
+    },
+    "root_cause": {
+      "text": "Source schema contract removed required field trace_class from the producer export (component routing-feed)",
+      "evidence_ids": [
+        "E0004"
+      ]
+    },
+    "causal_chain": [
+      {
+        "text": "Source schema contract removed required field trace_class from the producer export",
+        "evidence_ids": [
+          "E0004"
+        ]
+      },
+      {
+        "text": "Consumer validation raised missing field trace_class at ingestion",
+        "evidence_ids": [
+          "E0001",
+          "E0003"
+        ]
+      },
+      {
+        "text": "sorter-consumer task failed and publication stopped",
+        "evidence_ids": [
+          "E0002",
+          "E0003"
+        ]
+      }
+    ],
+    "alternatives": [
+      {
+        "hypothesis": "A producer and consumer disagree about the data contract",
+        "prior": 0.45,
+        "supporting_ids": [
+          "E0001",
+          "E0004"
+        ],
+        "contradicting_ids": [],
+        "status": "supported"
+      },
+      {
+        "hypothesis": "The signal reflects a monitoring condition without platform impact",
+        "prior": 0.35,
+        "supporting_ids": [],
+        "contradicting_ids": [
+          "E0001",
+          "E0002",
+          "E0004"
+        ],
+        "status": "rejected"
+      }
+    ],
+    "blast_radius": [
+      {
+        "text": "sorter-consumer output was delayed",
+        "evidence_ids": [
+          "E0002"
+        ]
+      },
+      {
+        "text": "Source schema contract removed required field trace_class from the producer export",
+        "evidence_ids": [
+          "E0004"
+        ]
+      }
+    ],
+    "confidence": {
+      "score": 0.86,
+      "level": "high",
+      "rationale": "Direct explanation present. 3 distinct cited diagnostic sources. Chronology established. 0 unresolved evidence gaps."
+    },
+    "missing_evidence": []
+  },
+  "timeline": [
+    {
+      "observed_at": "2026-12-18T09:38:00Z",
+      "event": {
+        "text": "Producer published a revised field catalog",
+        "evidence_ids": [
+          "E0005"
+        ]
+      }
+    },
+    {
+      "observed_at": "2026-12-18T09:40:00Z",
+      "event": {
+        "text": "Source schema contract removed required field trace_class from the producer export",
+        "evidence_ids": [
+          "E0004"
+        ]
+      }
+    },
+    {
+      "observed_at": "2026-12-18T09:42:00Z",
+      "event": {
+        "text": "Consumer validation raised missing field trace_class at ingestion",
+        "evidence_ids": [
+          "E0001"
+        ]
+      }
+    },
+    {
+      "observed_at": "2026-12-18T09:45:00Z",
+      "event": {
+        "text": "sorter-consumer task failed and publication stopped",
+        "evidence_ids": [
+          "E0002"
+        ]
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "upstream": "routing-feed",
+      "downstream": "sorter-consumer",
+      "evidence_ids": [
+        "E0003"
+      ]
+    }
+  ],
+  "findings": [],
+  "evidence": [
+    {
+      "id": "E0001",
+      "source": "logs",
+      "tool_call_id": "T0001",
+      "retrieved_at": "2026-12-20T18:41:28.708778Z",
+      "content_hash": "8f788005fe565a4c63c90668bc929e4c069050180470d815789c0fa967f5b86c",
+      "excerpt": "{\"entity\":\"sorter-consumer\",\"event_kind\":\"run\",\"message\":\"Consumer validation raised missing field trace_class at ingestion\",\"status\":\"failed\",\"timestamp\":\"2026-12-18T09:42:00+00:00\"}",
+      "raw_artifact": "artifacts/E0001.json",
+      "observed_at": "2026-12-18T09:42:00Z",
+      "injection_detected": false
+    },
+    {
+      "id": "E0002",
+      "source": "pipeline",
+      "tool_call_id": "T0003",
+      "retrieved_at": "2026-12-20T18:41:28.710374Z",
+      "content_hash": "c35c5f78e4c8435e42d3da43b4584c4b19af663ed60c9bd7d95521a334a39d90",
+      "excerpt": "{\"entity\":\"sorter-consumer\",\"event_kind\":\"run\",\"impact\":\"sorter-consumer output was delayed\",\"message\":\"sorter-consumer task failed and publication stopped\",\"status\":\"failed\",\"timestamp\":\"2026-12-18T09:45:00+00:00\"}",
+      "raw_artifact": "artifacts/E0002.json",
+      "observed_at": "2026-12-18T09:45:00Z",
+      "injection_detected": false
+    },
+    {
+      "id": "E0003",
+      "source": "lineage",
+      "tool_call_id": "T0004",
+      "retrieved_at": "2026-12-20T18:41:28.711160Z",
+      "content_hash": "44d376372b5085c4c7e25db505d9a0547097095780159dbcb47a65bfc5476115",
+      "excerpt": "{\"downstream\":\"sorter-consumer\",\"relation\":\"delivers inputs\",\"upstream\":\"routing-feed\"}",
+      "raw_artifact": "artifacts/E0003.json",
+      "observed_at": null,
+      "injection_detected": false
+    },
+    {
+      "id": "E0004",
+      "source": "warehouse",
+      "tool_call_id": "T0005",
+      "retrieved_at": "2026-12-20T18:41:28.738783Z",
+      "content_hash": "bb51fd9e25a7060331a5ab28b958ac5f6c5799b37c274849d649b0d3b878f446",
+      "excerpt": "{\"entity\":\"routing-feed\",\"event_kind\":\"validation\",\"message\":\"Source schema contract removed required field trace_class from the producer export\",\"status\":\"invalid\",\"timestamp\":\"2026-12-18T09:40:00+00:00\"}",
+      "raw_artifact": "artifacts/E0004.json",
+      "observed_at": "2026-12-18T09:40:00Z",
+      "injection_detected": false
+    },
+    {
+      "id": "E0005",
+      "source": "audit",
+      "tool_call_id": "T0006",
+      "retrieved_at": "2026-12-20T18:41:28.739609Z",
+      "content_hash": "3dad8f067dc369098b6335a065a509b06ce8f772abbfc37cbec9520607706efa",
+      "excerpt": "{\"entity\":\"routing-feed\",\"event_kind\":\"change\",\"message\":\"Producer published a revised field catalog\",\"status\":\"updated\",\"timestamp\":\"2026-12-18T09:38:00+00:00\"}",
+      "raw_artifact": "artifacts/E0005.json",
+      "observed_at": "2026-12-18T09:38:00Z",
+      "injection_detected": false
+    }
+  ],
+  "recommendation": null,
+  "decision": {
+    "status": "pending",
+    "comment": "",
+    "decided_at": null
+  },
+  "trace": "trace.md",
+  "usage": {
+    "provider": "mock",
+    "model": "evidence-heuristic-v1",
+    "returned_models": [
+      "evidence-heuristic-v1"
+    ],
+    "seed": null,
+    "temperature": null,
+    "config_hash": "912007e4b8ef44faa137f0872bcf684593b0608688b50e7de81440b63da52262",
+    "prompt_hashes": {
+      "diagnose.v1.md": "4fe54a2347e326bdcf8dcb9911c878834e46fd49cd2758a089be52e9fd124752",
+      "plan.v1.md": "dd8bea988d21d34895c7a4a46413a76aaa15a6981d94374a1d114255f18fae36",
+      "skeptic.v1.md": "3530e9dc0893aeb1375a2c451be8959a2b9bab3f6999b41bd82abb20eea99dd9"
+    },
+    "playbook_hashes": {
+      "domains.md": "65db3828bc83ea18a07e0482f00ec1d15b717b73c74e4d29cfde83af896730dc"
+    },
+    "input_tokens": 15620,
+    "output_tokens": 1565,
+    "cached_tokens": 0,
+    "estimated_tokens": true,
+    "tool_calls": {
+      "logs": 1,
+      "metrics": 1,
+      "pipeline": 1,
+      "lineage": 1,
+      "warehouse": 1,
+      "audit": 1,
+      "iam": 1,
+      "git": 1,
+      "config": 1,
+      "http": 1,
+      "tickets": 1,
+      "memory": 1
+    },
+    "blocked_tool_calls": 0,
+    "external_services": [],
+    "wall_seconds": 0.1466,
+    "estimated_cost_usd": 0.0
+  }
+}

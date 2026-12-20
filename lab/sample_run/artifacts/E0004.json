@@ -1,0 +1,1 @@
+{"entity":"routing-feed","event_kind":"validation","message":"Source schema contract removed required field trace_class from the producer export","status":"invalid","timestamp":"2026-12-18T09:40:00+00:00"}

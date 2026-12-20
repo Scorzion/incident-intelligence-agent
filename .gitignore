@@ -4,6 +4,5 @@ __pycache__/
 .pytest_cache/
 .uv-cache/
 runs/
-.lab/
 .env
 lab/.generated/

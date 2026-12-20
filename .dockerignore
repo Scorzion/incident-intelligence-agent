@@ -1,0 +1,12 @@
+.git
+.agents
+.aws
+.codex
+.env
+.venv
+.uv-cache
+.pytest_cache
+**/__pycache__
+runs
+lab
+tests

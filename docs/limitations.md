@@ -1,0 +1,9 @@
+# Limitations
+
+- Phase 3 ships Level 1 and the typed Level 2 extension points. The pending package stops at `AWAITING_HUMAN_DECISION`. Recommendation generation, the review action, and the send-back loop are Phase 4 work.
+- Credentialed OpenAI, GCP, and Airflow calls need environment-specific validation. Tests exercise the protocol with simulated responses. The local Git and SQLite adapters and full mock investigation are exercised directly. The Dockerfile was prepared for this delivery. A container build was unavailable in the development environment.
+- The GCP adapters read bounded samples and fixed configured metric types. Pagination and continuous streaming are outside Level 1. IAM bindings are project snapshots, with inheritance and conditions surfaced for separate investigation. BigQuery validates dry runs against approved native tables. Live query result rows are outside the current adapter.
+- The mock interprets general event fields and vocabulary. Vague alerts, missing scope, unknown record formats, and causality absent from the observed data can produce an inconclusive result. The confidence score is a documented evidence rubric and has been exercised on synthetic cases.
+- Evidence artifacts preserve the sanitized retrieval. Secret and instruction detection use bounded pattern matching plus provider isolation and the gateway. Install a connector redaction hook for organization-specific sensitive fields or formats. Original source bytes stay in the source system.
+- The ledger checks artifact hashes and excerpt membership within a run. Protect the run directory as a unit if downstream consumers require authenticity against a party that can replace both the ledger and its artifacts.
+- Runtime budgets cap new reads and model requests. Report persistence follows that deadline. Token estimates use a conservative input envelope before submission, then actual provider usage where available.

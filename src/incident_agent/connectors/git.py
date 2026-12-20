@@ -17,11 +17,14 @@ def git_history(repo: Path) -> Connector:
         "PATH": os.defpath, "LC_ALL": "C", "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_CONFIG_GLOBAL": os.devnull, "GIT_OPTIONAL_LOCKS": "0", "GIT_TERMINAL_PROMPT": "0",
         "GIT_NO_LAZY_FETCH": "1", "GIT_ATTR_NOSYSTEM": "1",
+        "GIT_ALLOW_PROTOCOL": "", "GIT_PROTOCOL_FROM_USER": "0",
     }
 
     def read(params: GitInput, deadline: float) -> ToolOutput:
         if not executable:
             raise FileNotFoundError("Git is unavailable")
+        if not ((root / ".git").exists() or ((root / "HEAD").is_file() and (root / "objects").is_dir())):
+            raise ValueError("Configured Git path must identify a repository root")
         path = [params.path] if params.path else []
         diff_options = ["--no-ext-diff", "--no-textconv", "--no-renames"]
         if params.action == "log":

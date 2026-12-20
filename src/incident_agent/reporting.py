@@ -78,7 +78,7 @@ def render_report(package: ApprovalPackage) -> str:
     lines += ["", "## Evidence index", ""]
     for item in package.evidence:
         lines.append(f"- **{item.id}** [{markdown(item.source)}]({item.raw_artifact}) · "
-                     f"{item.tool_call_id} · retrieved {item.retrieved_at.isoformat()}  ")
+                     f"{item.tool_call_id} · retrieved {item.retrieved_at.isoformat()}<br>")
         lines.append(f"  {markdown(item.excerpt)}")
     lines += ["", "## Decision", "", f"**Status** {package.decision.status}", "",
               "[Investigation trace](trace.md) · [Usage declaration](usage_declaration.md)", ""]
