@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "incident-intelligence-agent"
+version = "0.1.0"
+description = "Read-only incident investigation advisor"
+requires-python = ">=3.11"
+dependencies = ["pydantic==2.12.5", "sqlglot==28.0.0"]
+
+[project.scripts]
+agent = "incident_agent.cli:main"
+
+[dependency-groups]
+dev = ["pytest==8.4.2", "jsonschema==4.25.1"]
+
+[tool.setuptools.package-data]
+incident_agent = ["prompts/*.md", "playbooks/*.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
