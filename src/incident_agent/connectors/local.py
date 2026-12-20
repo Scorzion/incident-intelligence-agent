@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import re
 import sqlite3
+from contextlib import closing
 from time import monotonic
 
 from sqlglot import transpile
@@ -35,6 +36,8 @@ _TIMESTAMP = re.compile(r"^\[?(\d{4}-\d{2}-\d{2}[T ][\d:.]+(?:Z|[+-]\d{2}:\d{2})
 
 def file_records(path: Path) -> list:
     """Read JSON, JSONL, or line-oriented text from an operator-selected file."""
+    if not path.is_file():
+        raise ValueError("Configured source must be a regular file")
     with path.open("rb") as source:
         body = source.read(2_000_001)
     if len(body) > 2_000_000:
@@ -130,7 +133,7 @@ def local_sql(path: Path, tables: list[str]) -> Connector:
         explain = params.statement.startswith("EXPLAIN ")
         sql = params.statement.removeprefix("EXPLAIN ")
         rendered = transpile(sql, read="bigquery", write="sqlite")[0]
-        with sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True) as connection:
+        with closing(sqlite3.connect(path.resolve().as_uri() + "?mode=ro&immutable=1", uri=True)) as connection:
             connection.set_progress_handler(lambda: int(monotonic() >= deadline), 1000)
             cursor = connection.execute(("EXPLAIN QUERY PLAN " if explain else "") + rendered)
             columns = [item[0] for item in cursor.description]

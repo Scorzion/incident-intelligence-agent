@@ -45,7 +45,10 @@ def http_resource(name: str, config: HTTPResource) -> Connector:
                 for item in payload["dag_runs"][:12] if isinstance(item, dict)
             ]
         else:
-            records = [{"http_status": status, "resource": name,
+            fields = ("entity", "status", "message", "timestamp", "event_kind", "reason")
+            indexed = {key: payload[key] for key in fields
+                       if isinstance(payload, dict) and isinstance(payload.get(key), str) and len(payload[key]) < 4000}
+            records = [{**indexed, "http_status": status, "resource": name,
                         "body": payload if len(body) <= 10000 else "[RESPONSE TOO LARGE FOR EVIDENCE]"}]
         return ToolOutput(records=records)
 

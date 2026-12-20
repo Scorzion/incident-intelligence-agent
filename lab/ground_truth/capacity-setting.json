@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "infrastructure",
+  "cause_clues": [
+    "storage capacity",
+    "lowered"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "data_quality",
+  "cause_clues": [
+    "duplicate",
+    "source export"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

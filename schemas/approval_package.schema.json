@@ -1,0 +1,723 @@
+{
+  "$defs": {
+    "Claim": {
+      "additionalProperties": false,
+      "properties": {
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "evidence_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "Confidence": {
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Score",
+          "type": "number"
+        },
+        "level": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        }
+      },
+      "required": [
+        "score",
+        "level",
+        "rationale"
+      ],
+      "title": "Confidence",
+      "type": "object"
+    },
+    "Decision": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "pending",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "send_back"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "comment": {
+          "default": "",
+          "title": "Comment",
+          "type": "string"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decided At"
+        }
+      },
+      "title": "Decision",
+      "type": "object"
+    },
+    "Dependency": {
+      "additionalProperties": false,
+      "properties": {
+        "upstream": {
+          "title": "Upstream",
+          "type": "string"
+        },
+        "downstream": {
+          "title": "Downstream",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "minItems": 1,
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "upstream",
+        "downstream",
+        "evidence_ids"
+      ],
+      "title": "Dependency",
+      "type": "object"
+    },
+    "Diagnosis": {
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "domains": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "title": "Domains",
+          "type": "array"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "high",
+            "medium",
+            "low",
+            "unknown"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "severity_rationale": {
+          "title": "Severity Rationale",
+          "type": "string"
+        },
+        "triage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Claim"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "root_cause": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Claim"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "causal_chain": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "maxItems": 12,
+          "title": "Causal Chain",
+          "type": "array"
+        },
+        "alternatives": {
+          "items": {
+            "$ref": "#/$defs/Hypothesis"
+          },
+          "maxItems": 12,
+          "title": "Alternatives",
+          "type": "array"
+        },
+        "blast_radius": {
+          "items": {
+            "$ref": "#/$defs/Claim"
+          },
+          "maxItems": 12,
+          "title": "Blast Radius",
+          "type": "array"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "missing_evidence": {
+          "items": {
+            "$ref": "#/$defs/MissingEvidence"
+          },
+          "maxItems": 16,
+          "title": "Missing Evidence",
+          "type": "array"
+        }
+      },
+      "required": [
+        "outcome",
+        "domains",
+        "severity",
+        "severity_rationale",
+        "confidence"
+      ],
+      "title": "Diagnosis",
+      "type": "object"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^E[0-9]{4}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "tool_call_id": {
+          "pattern": "^(?:T[0-9]{4}|INTAKE)$",
+          "title": "Tool Call Id",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "content_hash": {
+          "pattern": "^[a-f0-9]{64}$",
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "excerpt": {
+          "minLength": 1,
+          "title": "Excerpt",
+          "type": "string"
+        },
+        "raw_artifact": {
+          "pattern": "^artifacts/E[0-9]{4}\\.json$",
+          "title": "Raw Artifact",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "injection_detected": {
+          "default": false,
+          "title": "Injection Detected",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "tool_call_id",
+        "retrieved_at",
+        "content_hash",
+        "excerpt",
+        "raw_artifact"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Hypothesis": {
+      "additionalProperties": false,
+      "properties": {
+        "hypothesis": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Hypothesis",
+          "type": "string"
+        },
+        "prior": {
+          "default": 0.5,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Prior",
+          "type": "number"
+        },
+        "supporting_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Supporting Ids",
+          "type": "array"
+        },
+        "contradicting_ids": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "title": "Contradicting Ids",
+          "type": "array"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "supported",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis"
+      ],
+      "title": "Hypothesis",
+      "type": "object"
+    },
+    "MissingEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "needed": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Needed",
+          "type": "string"
+        },
+        "tool_or_access": {
+          "maxLength": 500,
+          "minLength": 1,
+          "title": "Tool Or Access",
+          "type": "string"
+        }
+      },
+      "required": [
+        "needed",
+        "tool_or_access"
+      ],
+      "title": "MissingEvidence",
+      "type": "object"
+    },
+    "Outcome": {
+      "enum": [
+        "incident",
+        "false_alarm",
+        "inconclusive"
+      ],
+      "title": "Outcome",
+      "type": "string"
+    },
+    "Recommendation": {
+      "additionalProperties": false,
+      "properties": {
+        "steps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "risks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Risks",
+          "type": "array"
+        },
+        "impact": {
+          "title": "Impact",
+          "type": "string"
+        },
+        "pre_checks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pre Checks",
+          "type": "array"
+        },
+        "post_checks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Post Checks",
+          "type": "array"
+        },
+        "rollback": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rollback",
+          "type": "array"
+        },
+        "prevention": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Prevention",
+          "type": "array"
+        }
+      },
+      "required": [
+        "steps",
+        "risks",
+        "impact",
+        "pre_checks",
+        "post_checks",
+        "rollback",
+        "prevention"
+      ],
+      "title": "Recommendation",
+      "type": "object"
+    },
+    "Signal": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "text",
+          "enum": [
+            "alert",
+            "job",
+            "metric",
+            "ticket",
+            "text"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "maxLength": 16000,
+          "title": "Detail",
+          "type": "string"
+        },
+        "observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed At"
+        },
+        "entities": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Entities",
+          "type": "array"
+        },
+        "attributes": {
+          "additionalProperties": true,
+          "title": "Attributes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "title": "Signal",
+      "type": "object"
+    },
+    "TimelineEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "event": {
+          "$ref": "#/$defs/Claim"
+        }
+      },
+      "required": [
+        "observed_at",
+        "event"
+      ],
+      "title": "TimelineEvent",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "properties": {
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "returned_models": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Returned Models",
+          "type": "array"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Seed"
+        },
+        "temperature": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Temperature"
+        },
+        "config_hash": {
+          "title": "Config Hash",
+          "type": "string"
+        },
+        "prompt_hashes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Prompt Hashes",
+          "type": "object"
+        },
+        "playbook_hashes": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Playbook Hashes",
+          "type": "object"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        },
+        "cached_tokens": {
+          "default": 0,
+          "title": "Cached Tokens",
+          "type": "integer"
+        },
+        "estimated_tokens": {
+          "default": false,
+          "title": "Estimated Tokens",
+          "type": "boolean"
+        },
+        "tool_calls": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Tool Calls",
+          "type": "object"
+        },
+        "blocked_tool_calls": {
+          "default": 0,
+          "title": "Blocked Tool Calls",
+          "type": "integer"
+        },
+        "external_services": {
+          "items": {
+            "type": "string"
+          },
+          "title": "External Services",
+          "type": "array"
+        },
+        "wall_seconds": {
+          "default": 0,
+          "title": "Wall Seconds",
+          "type": "number"
+        },
+        "estimated_cost_usd": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Estimated Cost Usd"
+        }
+      },
+      "required": [
+        "provider",
+        "model",
+        "seed",
+        "temperature",
+        "config_hash",
+        "prompt_hashes"
+      ],
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "state": {
+      "const": "AWAITING_HUMAN_DECISION",
+      "default": "AWAITING_HUMAN_DECISION",
+      "title": "State",
+      "type": "string"
+    },
+    "signal": {
+      "$ref": "#/$defs/Signal"
+    },
+    "diagnosis": {
+      "$ref": "#/$defs/Diagnosis"
+    },
+    "timeline": {
+      "items": {
+        "$ref": "#/$defs/TimelineEvent"
+      },
+      "title": "Timeline",
+      "type": "array"
+    },
+    "dependencies": {
+      "items": {
+        "$ref": "#/$defs/Dependency"
+      },
+      "title": "Dependencies",
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "recommendation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Recommendation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "decision": {
+      "$ref": "#/$defs/Decision"
+    },
+    "trace": {
+      "default": "trace.md",
+      "title": "Trace",
+      "type": "string"
+    },
+    "usage": {
+      "$ref": "#/$defs/Usage"
+    }
+  },
+  "required": [
+    "run_id",
+    "signal",
+    "diagnosis",
+    "usage"
+  ],
+  "title": "ApprovalPackage",
+  "type": "object"
+}

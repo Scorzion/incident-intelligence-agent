@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "pipeline",
+  "cause_clues": [
+    "heartbeat",
+    "executor stopped polling"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

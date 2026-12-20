@@ -22,11 +22,16 @@ class Budgets(Model):
 
 class ModelSettings(Model):
     provider: Literal["mock", "replay", "openai-compatible"] = "mock"
-    model: str = "gpt-4.1-mini-2025-04-14"
+    model: str = "gpt-5.4-mini-2026-03-17"
     endpoint: str = "https://api.openai.com/v1"
     replay_file: Path | None = None
     temperature: float | None = Field(default=0, ge=0, le=2)
     seed: int | None = 42
+    send_seed: bool = True
+    send_temperature: bool = True
+    json_mode: bool = True
+    max_output_field: Literal["max_completion_tokens", "max_tokens"] = "max_completion_tokens"
+    reasoning_effort: Literal["none", "minimal", "low", "medium", "high", "xhigh"] | None = None
     input_price_per_million: float | None = Field(default=None, ge=0)
     output_price_per_million: float | None = Field(default=None, ge=0)
     cached_price_per_million: float | None = Field(default=None, ge=0)

@@ -24,6 +24,9 @@ _PATTERNS = (
     r"(?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis(?:s)?|amqp(?:s)?|"
     r"mssql|sqlserver|oracle|ftp|jdbc):[^\s\"'<>]+",
     r"(?i)\b[\w+.-]+://[^\s/@]+:[^\s/@]+@[^\s\"'<>]+",
+    r"(?i)\b(?:server|data source|host)=[^;\r\n]+;(?:[^;\r\n]+;){0,8}"
+    r"(?:password|pwd)=[^;\r\n]+;?",
+    r"\b(?:ya29\.[A-Za-z0-9._-]{12,}|glpat-[A-Za-z0-9_-]{12,})\b",
     r"(?i)\b(?:Bearer|Basic)\s+[A-Za-z0-9._~+/=-]{8,}",
     r"\b(?:AIza[\w-]{35}|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|"
     r"(?:gh[pousr]_|github_pat_|sk-(?:proj-)?|xox[baprs]-)[\w-]{12,}|"

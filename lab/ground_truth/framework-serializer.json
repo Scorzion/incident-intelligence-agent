@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "application",
+  "cause_clues": [
+    "serializer",
+    "absent optional value"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

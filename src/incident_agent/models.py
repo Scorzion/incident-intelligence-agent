@@ -33,13 +33,13 @@ class Signal(Model):
 
 
 class Evidence(Model):
-    id: str
+    id: str = Field(pattern=r"^E[0-9]{4}$")
     source: str
-    tool_call_id: str
+    tool_call_id: str = Field(pattern=r"^(?:T[0-9]{4}|INTAKE)$")
     retrieved_at: datetime
     content_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
     excerpt: str = Field(min_length=1)
-    raw_artifact: str
+    raw_artifact: str = Field(pattern=r"^artifacts/E[0-9]{4}\.json$")
     observed_at: datetime | None = None
     injection_detected: bool = False
 

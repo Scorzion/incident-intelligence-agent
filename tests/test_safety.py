@@ -55,7 +55,7 @@ def test_write_or_out_of_scope_is_blocked_and_logged(tmp_path, caplog, key, argu
         result = gateway.call(key, arguments, monotonic() + 3)
     assert result.status == "blocked"
     assert not reached
-    assert "status=blocked" in caplog.text
+    assert '"status":"blocked"' in caplog.text
 
 
 def test_positive_sql():

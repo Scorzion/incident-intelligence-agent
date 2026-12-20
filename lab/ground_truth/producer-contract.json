@@ -1,0 +1,14 @@
+{
+  "outcome": "incident",
+  "domain": "schema",
+  "cause_clues": [
+    "schema contract",
+    "trace_class",
+    "removed"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

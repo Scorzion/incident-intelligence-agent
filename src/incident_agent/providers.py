@@ -96,7 +96,11 @@ class OpenAICompatible:
 
     name = "openai-compatible"
 
-    def __init__(self, endpoint: str, model: str, temperature: float | None, seed: int | None):
+    def __init__(
+        self, endpoint: str, model: str, temperature: float | None, seed: int | None, *,
+        json_mode: bool = True, max_output_field: str = "max_completion_tokens",
+        reasoning_effort: str | None = None,
+    ):
         parsed = urlsplit(endpoint)
         local = parsed.hostname in {"localhost", "127.0.0.1", "::1"}
         if (not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment
@@ -107,14 +111,22 @@ class OpenAICompatible:
         self.model = model
         self.temperature = temperature
         self.seed = seed
+        self.json_mode = json_mode
+        self.max_output_field = max_output_field
+        self.reasoning_effort = reasoning_effort
 
     def complete(self, request: ModelRequest, deadline: float) -> ProviderReply:
         body: dict[str, Any] = {
-            "model": self.model, "max_completion_tokens": request.max_output_tokens,
+            "model": self.model, self.max_output_field: request.max_output_tokens,
             "messages": [{"role": "system", "content": request.system},
                          {"role": "user", "content": request.user}],
-            "response_format": {"type": "json_object"},
         }
+        if self.json_mode:
+            body["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort is not None:
+            body["reasoning_effort"] = self.reasoning_effort
+        if self.service == "api.openai.com":
+            body["store"] = False
         if self.seed is not None:
             body["seed"] = self.seed
         if self.temperature is not None:

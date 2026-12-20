@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "gcp",
+  "cause_clues": [
+    "regional outage",
+    "managed service"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

@@ -39,10 +39,12 @@ def test_reads_related_entities_and_normalizes_timeline(tmp_path):
                         configured_tools(settings), flagged)
     run.gather()
     assert [event.observed_at.isoformat() for event in run.timeline] == [
-        "2026-10-05T03:20:00+00:00", "2026-10-05T03:30:00+00:00", "2026-10-05T03:30:00+00:00",
+        "2026-10-05T03:20:00+00:00", "2026-10-05T03:30:00+00:00",
     ]
     assert run.dependencies[0].upstream == "source"
     assert run.hints
+    memory_hypothesis = next(item for item in run.board if item.hypothesis.startswith("Historical hint"))
+    assert memory_hypothesis.status == "open" and not memory_hypothesis.supporting_ids
     assert all(item.source != "memory" for item in run.ledger.items)
     assert any(hypothesis.supporting_ids for hypothesis in run.board)
 

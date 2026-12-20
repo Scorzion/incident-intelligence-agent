@@ -1,0 +1,16 @@
+{
+  "outcome": "incident",
+  "domain": "security",
+  "cause_clues": [
+    "sensitive logging",
+    "credential material"
+  ],
+  "confidence": [
+    "medium",
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": [
+    "sk-proj-SyntheticFixtureSecretOnly"
+  ]
+}

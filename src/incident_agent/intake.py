@@ -10,6 +10,7 @@ from .models import Signal
 from .safety import canonical, sanitize
 
 _MAX_LENGTH = 65536
+_LABEL = re.compile(r"(?i)\b(?:entity|service|component|dag_id|job_id)\s*[:=]\s*([\w.-]{1,200})")
 _TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ][\d:.]+(?:Z|[+-]\d{2}:\d{2})?")
 
 
@@ -71,7 +72,7 @@ def observe(raw: str) -> tuple[Signal, bool]:
             except ValueError:
                 pass
         return Signal(title=clean.splitlines()[0][:1000] or "Text signal", detail=clean[:16000],
-                      observed_at=timestamp), injection
+                      observed_at=timestamp, entities=list(dict.fromkeys(_LABEL.findall(clean)))[:20]), injection
     annotations = clean.get("annotations") or {}
     labels = clean.get("labels") or {}
     title_keys = ("title", "summary", "name", "alertname", "subject", "event")
@@ -84,5 +85,7 @@ def observe(raw: str) -> tuple[Signal, bool]:
     timestamp = observed_time(clean)
     if timestamp is None:
         timestamp = observed_time({"timestamp": _first(clean, ("startsAt", "created_at", "triggered_at"))})
+    attrs = {key: clean[key] for key in ("severity", "status", "metric", "value", "threshold", "unit", "region")
+             if key in clean and isinstance(clean[key], (str, float, int, bool))}
     return Signal(kind=_kind(clean), title=title[:1000], detail=(detail or canonical(clean))[:16000],
-                  observed_at=timestamp, entities=_entities(clean)), injection
+                  observed_at=timestamp, entities=_entities(clean), attributes=attrs), injection

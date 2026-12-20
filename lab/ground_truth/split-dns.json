@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "connectivity",
+  "cause_clues": [
+    "dns resolution",
+    "nxdomain"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

@@ -1,0 +1,14 @@
+{
+  "outcome": "incident",
+  "domain": "iam",
+  "cause_clues": [
+    "access policy",
+    "revoked",
+    "reader role"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

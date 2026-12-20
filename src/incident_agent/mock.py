@@ -1,5 +1,6 @@
 """Deterministic investigation over generic operational record shapes."""
 
+import json
 import re
 from typing import Any
 
@@ -99,6 +100,16 @@ def _board(context: dict, signal_text: str) -> list[dict]:
                        "prior": .35, "supporting_ids": [item["id"] for item in (explanations + independent_healthy)[:6]],
                        "contradicting_ids": [item["id"] for item in bad[:6]],
                        "status": "rejected" if bad else "supported" if independent_healthy else "open"})
+    for hint in context["hints"][:2]:
+        try:
+            decoded = json.loads(hint)
+        except ValueError:
+            continue
+        if isinstance(decoded, dict):
+            suggested = decoded.get("hint") or decoded.get("summary")
+            if isinstance(suggested, str):
+                candidates.append({"hypothesis": "Historical hint to verify. " + suggested[:450],
+                                   "prior": .25, "supporting_ids": [], "contradicting_ids": [], "status": "open"})
     return candidates
 
 
@@ -151,7 +162,13 @@ def plan(context: dict) -> dict:
 
 
 def respond(stage: str, context: dict[str, Any]) -> dict[str, Any]:
-    """Return the deterministic response to the investigation planner."""
-    if stage != "plan":
-        raise ValueError("Unknown mock stage")
-    return plan(context)
+    """Respond deterministically using observations and the run's playbooks."""
+    if stage == "plan":
+        return plan(context)
+    from .diagnosis import mock_draft, mock_skeptic
+
+    if stage == "diagnose":
+        return mock_draft(context)
+    if stage == "skeptic":
+        return mock_skeptic(context)
+    raise ValueError("Unknown mock stage")

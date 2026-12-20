@@ -20,3 +20,4 @@ incident_agent = ["prompts/*.md", "playbooks/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,13 @@
+{
+  "outcome": "incident",
+  "domain": "sql",
+  "cause_clues": [
+    "ambiguous column",
+    "zone_id"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

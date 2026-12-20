@@ -1,0 +1,10 @@
+{
+  "outcome": "false_alarm",
+  "domain": "other:monitoring",
+  "cause_clues": [],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [],
+  "never_persist": []
+}

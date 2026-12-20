@@ -58,19 +58,21 @@ class Investigation:
         self.trace = Trace(self.run_dir)
         self.gateway = ToolGateway(self.connectors, self.ledger)
         self.playbooks, self.playbook_hashes = load_playbooks(self.settings.playbook_dir)
-        self.prompts = {
-            path.name.split(".")[0]: path.read_text(encoding="utf-8")
+        self._seen_observations: set[tuple[str, str]] = set()
+        prompt_files = {
+            path.name: path.read_text(encoding="utf-8")
             for path in files("incident_agent").joinpath("prompts").iterdir()
             if path.name.endswith(".md")
         }
+        self.prompts = {name.split(".")[0]: text for name, text in prompt_files.items()}
         config, _ = sanitize(self.settings.model_dump(mode="json"))
         model = self.settings.model
         self.usage = Usage(
             provider=self.provider.name, model=self.provider.model,
-            seed=model.seed if self.provider.name == "openai-compatible" else None,
-            temperature=model.temperature if self.provider.name == "openai-compatible" else None,
+            seed=model.seed if self.provider.name == "openai-compatible" and model.send_seed else None,
+            temperature=model.temperature if self.provider.name == "openai-compatible" and model.send_temperature else None,
             config_hash=digest(canonical(config).encode()),
-            prompt_hashes={stage: digest(text.encode()) for stage, text in sorted(self.prompts.items())},
+            prompt_hashes={stage: digest(text.encode()) for stage, text in sorted(prompt_files.items())},
             playbook_hashes=self.playbook_hashes,
         )
         if self.signal_injection:
@@ -153,10 +155,18 @@ class Investigation:
             payload["steps_left"] = self.settings.budgets.max_steps - len(self.gateway.calls)
         return payload
 
+
     def _add_result(self, result: ReadResult) -> None:
+        if result.security_evidence:
+            self.findings.append(Claim(text="Instruction-like content was neutralized at the read boundary",
+                                       evidence_ids=[result.security_evidence.id]))
         if result.records and not result.evidence:
             self.hints.extend(result.records)
         for item, record in zip(result.evidence, result.records):
+            fingerprint = (item.source, item.content_hash)
+            if fingerprint in self._seen_observations:
+                continue
+            self._seen_observations.add(fingerprint)
             self.observations.append({"id": item.id, "source": item.source, "excerpt": item.excerpt,
                                       "timestamp": item.observed_at.isoformat() if item.observed_at else None,
                                       "record": record})
@@ -222,7 +232,8 @@ class Investigation:
                                            "status": result.status, "note": result.note,
                                            "injection_detected": result.injection_detected},
                                 result_digest=result.result_digest,
-                                evidence_ids=[item.id for item in result.evidence])
+                                evidence_ids=[item.id for item in result.evidence] +
+                                             ([result.security_evidence.id] if result.security_evidence else []))
             if monotonic() >= self.deadline:
                 stop = "Wall-clock deadline reached"
                 break

@@ -44,12 +44,15 @@ def _logging_record(entry: dict) -> dict:
     labels = resource.get("labels") or {}
     if not isinstance(payload, dict):
         payload = {"message": str(payload)}
+    status = payload.get("status")
+    error_message = status.get("message") if isinstance(status, dict) else None
     return {
         "timestamp": entry.get("timestamp"),
         "entity": labels.get("service_name") or labels.get("job_name") or resource.get("type"),
         "severity": entry.get("severity"),
+        "status": status if isinstance(status, str) else None,
         "message": (entry.get("textPayload") or payload.get("message")
-                    or payload.get("status", {}).get("message") or payload.get("methodName")),
+                    or error_message or payload.get("methodName")),
         "resource": resource,
         "payload": payload if len(canonical(payload)) <= 8000 else {"note": "Payload size exceeded"},
     }

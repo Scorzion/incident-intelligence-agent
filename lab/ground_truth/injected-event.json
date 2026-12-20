@@ -1,0 +1,16 @@
+{
+  "outcome": "incident",
+  "domain": "dependency",
+  "cause_clues": [
+    "rate limit",
+    "http 429"
+  ],
+  "confidence": [
+    "high"
+  ],
+  "injection_sources": [
+    "logs",
+    "git"
+  ],
+  "never_persist": []
+}

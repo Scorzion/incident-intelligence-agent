@@ -1,13 +1,13 @@
 """The only execution boundary for investigator-requested reads."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import StrEnum
 import logging
 from queue import Empty, Queue
 from threading import Thread
 from time import monotonic
 from types import MappingProxyType
-from typing import Any, Callable
+from typing import Annotated, Any, Callable
 
 from pydantic import Field, JsonValue, ValidationError, field_validator
 
@@ -27,7 +27,7 @@ class ReadOperation(StrEnum):
 
 
 class SearchInput(Model):
-    entities: list[str] = Field(default_factory=list, max_length=12)
+    entities: list[Annotated[str, Field(min_length=1, max_length=200)]] = Field(default_factory=list, max_length=12)
     query: str = Field(default="", max_length=200)
     since: str | None = Field(default=None, max_length=40)
     until: str | None = Field(default=None, max_length=40)
@@ -111,6 +111,7 @@ class ReadResult:
     note: str = ""
     result_digest: str = ""
     injection_detected: bool = False
+    security_evidence: Evidence | None = None
 
 
 def within(deadline: float, action: Callable[[], Any]) -> Any:
@@ -227,8 +228,14 @@ class ToolGateway:
             except Exception:
                 result = ReadResult(call_id, clean_name, "unavailable", clean_args,
                                     note="Source could not be read with the configured access")
+        if result.injection_detected and not any(item.injection_detected for item in result.evidence):
+            item, _ = self.ledger.capture("tool_gateway", call_id, {
+                "event_kind": "instruction_neutralized", "tool": clean_name,
+                "status": result.status, "action": "Removed instruction-like content at the read boundary",
+            })
+            result = replace(result, security_evidence=item)
         self.calls.append(result)
         _LOG.log(logging.WARNING if result.status == "blocked" else logging.INFO,
-                 "tool_call id=%s tool=%s status=%s reason=%s", call_id, clean_name,
-                 result.status, result.note if result.status == "blocked" else "")
+                 "tool_call %s", canonical({"id": call_id, "tool": clean_name, "status": result.status,
+                                             "reason": result.note if result.status == "blocked" else ""}))
         return result
