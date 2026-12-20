@@ -56,7 +56,7 @@ def _mask_text(value: str) -> str:
         if unicodedata.category(char) not in {"Cf", "Cs"}
         and (unicodedata.category(char) != "Cc" or char in "\n\r\t")
     )
-    value = value.replace("—", ",")
+    value = value.replace("\u2014", ",")
     def replace_ip(match: re.Match[str]) -> str:
         try:
             ipaddress.IPv6Address(match[0])
